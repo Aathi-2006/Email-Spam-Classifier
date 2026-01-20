@@ -1,0 +1,52 @@
+# EMAIL SPAM CLASSIFIER - NO CSV REQUIRED
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# Sample dataset
+messages = [
+    "Win a free mobile now",
+    "Congratulations you won lottery",
+    "Hello how are you",
+    "Let's meet tomorrow",
+    "Claim your free prize now",
+    "Are you coming to class today",
+    "Exclusive offer just for you",
+    "Call me when you are free"
+]
+
+labels = [1, 1, 0, 0, 1, 0, 1, 0]  # 1 = Spam, 0 = Ham
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    messages, labels, test_size=0.25, random_state=42
+)
+
+# Vectorization
+vectorizer = TfidfVectorizer()
+X_train_vec = vectorizer.fit_transform(X_train)
+X_test_vec = vectorizer.transform(X_test)
+
+# Train model
+model = MultinomialNB()
+model.fit(X_train_vec, y_train)
+
+# Accuracy
+pred = model.predict(X_test_vec)
+print("Accuracy:", accuracy_score(y_test, pred))
+
+# User input
+while True:
+    msg = input("\nEnter email text (type exit to stop): ")
+    if msg.lower() == "exit":
+        break
+
+    msg_vec = vectorizer.transform([msg])
+    result = model.predict(msg_vec)
+
+    if result[0] == 1:
+        print("Result: SPAM ❌")
+    else:
+        print("Result: NOT SPAM ✅")
